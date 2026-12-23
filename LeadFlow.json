@@ -1,0 +1,196 @@
+{
+  "name": "LeadFlow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Contact Us",
+        "formDescription": "Tell us about your team and we'll get back to you soon.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "First Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Last Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Work Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company Size",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "1-10"
+                  },
+                  {
+                    "option": "11-50"
+                  },
+                  {
+                    "option": "51-200"
+                  },
+                  {
+                    "option": "201-500"
+                  },
+                  {
+                    "option": "500+"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Role"
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "902ab214-538d-4c61-b22e-31f904786bc6",
+      "name": "On form submission",
+      "webhookId": "af59823f-4288-4a5c-b1da-a91801cecfd3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d9d7c7bf-2a1f-485c-a26c-a5e956154c19",
+              "name": "firstname",
+              "value": "={{ $json['First Name'] .trim().toLowerCase().toTitleCase()}}",
+              "type": "string"
+            },
+            {
+              "id": "46ad698b-03a4-43f1-9fb6-8bf527f9515a",
+              "name": "lastname",
+              "value": "={{ $json['Last Name'].trim().toLowerCase().toTitleCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "38295969-c287-4cc9-86c0-4afc80c8c93a",
+              "name": "email",
+              "value": "={{ $json['Work Email'].trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "3293d9e7-d194-4be3-ae51-cad84db06468",
+              "name": "company",
+              "value": "={{ $json['Company'].trim().toLowerCase().toTitleCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "76a8ad68-265c-4187-9958-e4bc1d9ac752",
+              "name": "company_size",
+              "value": "={{ $json['Company Size'] }}",
+              "type": "string"
+            },
+            {
+              "id": "9e1b2705-27d2-4780-9b65-6f1c2857f732",
+              "name": "jobtitle",
+              "value": "={{ $json.Role }}",
+              "type": "string"
+            },
+            {
+              "id": "7068d84f-0446-4ae7-83e5-90625e673020",
+              "name": "message",
+              "value": "={{ $json.Message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "16d95a3d-05e8-46d7-b200-99e72c8518c1",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  inputs: [{\n    idProperty: \"email\",\n    id: $json.email,\n    properties: {\n      email: $json.email,\n      firstname: $json.firstname,\n      lastname: $json.lastname,\n      company: $json.company,\n      jobtitle: $json.jobtitle,\n      message: $json.message\n    }\n  }]\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "1d863047-fd93-467e-b8df-7721d8036cf0",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mNh36jQGOWDdbMgc",
+          "name": "Header Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1175bcd8-ddb2-4975-87f4-bee817d01155",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ae2b7a6af6f233b81a166b1f448cfc95855cf87d8a92d1ace174f572f1e43f67"
+  },
+  "nodeGroups": [],
+  "id": "6GBAMtcHWRJLUNWO",
+  "tags": []
+}
